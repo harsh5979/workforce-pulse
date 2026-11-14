@@ -1,3 +1,4 @@
+import { getUserFromReq } from '../middleware/session';
 import { Router } from 'express';
 import { streamAIChat } from '../services/ai/ai.service';
 import { buildAIContext } from '../services/ai/context-builder';
@@ -7,20 +8,6 @@ import { chatSessions, chatMessages } from '../db/schema';
 import { eq, desc, asc, and, lt } from 'drizzle-orm';
 
 const router = Router();
-
-// Helper to get user from token
-function getUserFromReq(req: any) {
-  try {
-    let token = req.cookies?.auth_token;
-    if (!token && req.headers.authorization?.startsWith('Bearer ')) {
-      token = req.headers.authorization.split(' ')[1];
-    }
-    if (token) {
-      return JSON.parse(Buffer.from(token, 'base64').toString('utf8'));
-    }
-  } catch (e) {}
-  return null;
-}
 
 // POST /api/ai/chat — streaming SSE endpoint
 router.post('/chat', aiRateLimiter, validateAiChatInput, async (req, res) => {

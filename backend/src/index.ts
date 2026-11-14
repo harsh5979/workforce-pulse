@@ -1,3 +1,4 @@
+import { requireSession, checkOrigin } from './middleware/session';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -56,6 +57,9 @@ const aiLimiter = rateLimit({
   max: 20,
   message: { error: 'AI rate limit exceeded. Please wait before sending another message.' },
 });
+
+app.use('/api', checkOrigin);
+app.use(['/api/ingest', '/api/dashboard', '/api/employees', '/api/categories', '/api/trends', '/api/anomalies', '/api/ai'], requireSession);
 
 // ─── Routes ───────────────────────────────────────────────────────
 app.use('/api/ingest',     ingestRoutes);
