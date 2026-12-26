@@ -41,6 +41,8 @@ jobs:
           npx jest
       - name: Frontend
         working-directory: frontend
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:5000
         run: |
           npm ci --legacy-peer-deps
           npx tsc --noEmit

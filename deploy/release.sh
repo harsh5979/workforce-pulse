@@ -5,12 +5,9 @@ cd "$(dirname "$0")"
 compose() { sudo docker compose --env-file .env -f compose.yml "$@"; }
 images=(workforcepulse-backend workforcepulse-frontend)
 
+# Save the running images first. Rebuilding moves the "latest" tag and Docker may drop the old image.
+for image in "${images[@]}"; do sudo docker tag "$image:latest" "$image:previous"; done
 compose build
-# Containers keep running on the old images until "up", so record those as the rollback target.
-for service in backend frontend; do
-  id=$(sudo docker inspect -f '{{.Image}}' "workforcepulse-$service-1")
-  sudo docker tag "$id" "workforcepulse-$service:previous"
-done
 
 if ! compose up -d --no-build --wait --wait-timeout 150 backend frontend; then
   echo 'New version is unhealthy. Restoring the previous one.' >&2
