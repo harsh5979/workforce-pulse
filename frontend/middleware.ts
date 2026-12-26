@@ -10,15 +10,8 @@ export default function middleware(request: NextRequest) {
     if (!token) {
       // Redirect to login if unauthenticated
       const loginUrl = new URL('/login', request.url);
+      loginUrl.searchParams.set('next', pathname + request.nextUrl.search);
       return NextResponse.redirect(loginUrl);
-    }
-  }
-
-  // Redirect authenticated users away from /login
-  if (pathname === '/login') {
-    if (token) {
-      const dashboardUrl = new URL('/dashboard', request.url);
-      return NextResponse.redirect(dashboardUrl);
     }
   }
 

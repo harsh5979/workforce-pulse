@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { Client } from 'pg';
 import { env } from '../config/env';
 import { logger } from '../utils/logger';
@@ -111,6 +113,8 @@ export async function initDatabaseAndTables(): Promise<void> {
         created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
       );
     `);
+    const migration = resolve(__dirname, '../../src/db/migrations/0001_browser_sessions.sql');
+    await appClient.query(await readFile(migration, 'utf8'));
     logger.info('✅ Database schema tables verified/created successfully!');
   } catch (err: any) {
     logger.error(`❌ Table initialization failed on database '${dbName}': ${err.message}`);

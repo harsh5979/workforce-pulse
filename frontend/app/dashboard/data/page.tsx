@@ -1,5 +1,6 @@
 'use client';
 
+import { sessionFetch } from '@/lib/session';
 import React, { useState, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -223,7 +224,7 @@ E020,2026-02-15,210,Design System Systemization,false,Updating cross-platform UI
     const payloadKey = activeCategory === 'employees' ? 'employees' : 'activities';
 
     try {
-      const res = await fetch(endpoint, {
+      const res = await sessionFetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ [payloadKey]: parsedRows }),
@@ -273,7 +274,7 @@ E020,2026-02-15,210,Design System Systemization,false,Updating cross-platform UI
     setIsResetting(true);
     setResetMsg(null);
     try {
-      const res = await fetch('/api/ingest', { method: 'POST' });
+      const res = await sessionFetch('/api/ingest', { method: 'POST' });
       if (res.ok) {
         setResetMsg('Default dataset restored successfully.');
         queryClient.invalidateQueries();

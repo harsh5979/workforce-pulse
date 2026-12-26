@@ -1,5 +1,6 @@
 'use client';
 
+import { sessionFetch } from '@/lib/session';
 import React, { useEffect, useState } from 'react';
 import { Clock, MessageSquare, Plus, Trash2 } from 'lucide-react';
 import { API_BASE_URL } from '@/lib/constants';
@@ -29,7 +30,7 @@ export function ChatSidebar({
   const fetchSessions = async () => {
     try {
       setIsLoading(true);
-      const res = await fetch(`${API_BASE_URL}/api/ai/sessions`);
+      const res = await sessionFetch(`${API_BASE_URL}/api/ai/sessions`);
       if (res.ok) {
         const data = await res.json();
         setSessions(data);

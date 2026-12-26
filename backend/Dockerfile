@@ -1,26 +1,20 @@
 FROM node:20-alpine AS builder
 WORKDIR /app
 COPY package*.json ./
-RUN npm install
+RUN npm ci --legacy-peer-deps
 COPY . .
-RUN npm run build
+RUN npm run build && npm prune --omit=dev --legacy-peer-deps
 
 FROM node:20-alpine AS runner
-# Install Chromium for automated report rendering (Puppeteer)
-RUN apk add --no-cache chromium nss freetype harfbuzz ca-certificates ttf-freefont
-ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
-ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser
 ENV PORT=5000
 ENV NODE_ENV=production
-
 WORKDIR /app
-COPY package*.json ./
-RUN npm install --production && npm i tsx drizzle-kit dotenv zod date-fns date-fns-tz papaparse uuid winston cors express helmet morgan pg openai
+COPY --from=builder /app/package*.json ./
+COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/src ./src
-COPY --from=builder /app/drizzle.config.ts ./drizzle.config.ts
 
 EXPOSE 5000
 
-# Auto-run PostgreSQL schema migration and seed data on startup before launching API server
+# The server creates or updates its tables on startup.
 CMD ["node", "dist/index.js"]

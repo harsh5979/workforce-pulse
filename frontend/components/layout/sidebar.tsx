@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { useAuthStore } from '@/store/auth-store';
+import { usePathname } from 'next/navigation';
 import { BarChart3, Users, TrendingUp, AlertTriangle, Bot, Home, ChevronRight, Sparkles, Cpu, Database, LogOut } from 'lucide-react';
 
 const navItems = [
@@ -15,7 +16,7 @@ const navItems = [
 
 export function Sidebar() {
   const pathname = usePathname();
-  const router = useRouter();
+  const logout = useAuthStore(state => state.logout);
 
   const isActive = (href: string) =>
     href === '/dashboard'
@@ -119,11 +120,7 @@ export function Sidebar() {
       {/* Logout Action */}
       <div className="px-3 pb-3 mt-auto">
         <button
-          onClick={async () => {
-            await fetch('/api/auth/logout', { method: 'POST' });
-            router.push('/login');
-            router.refresh();
-          }}
+          onClick={logout}
           className="flex items-center gap-3 w-full px-3.5 py-2.5 rounded-none text-xs font-medium text-muted-foreground hover:bg-red-500/10 hover:text-red-400 transition-colors border border-transparent hover:border-red-500/20"
         >
           <LogOut className="w-4 h-4 shrink-0" />

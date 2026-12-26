@@ -8,30 +8,11 @@ import { eq, desc, asc, and, lt } from 'drizzle-orm';
 
 const router = Router();
 
-// Helper to get user from token
-function getUserFromReq(req: any) {
-  try {
-    let token = req.cookies?.auth_token;
-    if (!token && req.headers.authorization?.startsWith('Bearer ')) {
-      token = req.headers.authorization.split(' ')[1];
-    }
-    if (token) {
-      return JSON.parse(Buffer.from(token, 'base64').toString('utf8'));
-    }
-  } catch (e) {}
-  return null;
-}
-
 // POST /api/ai/chat — streaming SSE endpoint
 router.post('/chat', aiRateLimiter, validateAiChatInput, async (req, res) => {
   const { message, sessionId } = req.body as { message: string; sessionId?: string };
 
-  const user = getUserFromReq(req);
-  if (!user) {
-    // For strict security, we should reject. 
-    // res.status(401).json({ error: 'Unauthorized' });
-    // return;
-  }
+  const user = res.locals.session.user;
 
   try {
     await streamAIChat(sessionId ?? null, message.trim(), res, user);
@@ -76,8 +57,7 @@ router.get('/briefing', async (req, res) => {
 // GET /api/ai/session/current — get full history for the single session
 router.get('/session/current', async (req, res) => {
   try {
-    const user = getUserFromReq(req);
-    const userId = user ? user.id : 'default';
+    const userId = res.locals.session.user.id;
     const sessionId = `session_${userId}`;
 
     const { limit = '7', cursor } = req.query;
@@ -116,8 +96,7 @@ router.get('/session/current', async (req, res) => {
 // DELETE /api/ai/session/current — clear the user's history
 router.delete('/session/current', async (req, res) => {
   try {
-    const user = getUserFromReq(req);
-    const userId = user ? user.id : 'default';
+    const userId = res.locals.session.user.id;
     const sessionId = `session_${userId}`;
     
     // Instead of deleting the session (which we keep 1:1), we just delete messages

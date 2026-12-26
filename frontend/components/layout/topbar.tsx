@@ -9,7 +9,8 @@ import {
   Check, Tag, LogOut,
 } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { useAuthStore } from '@/store/auth-store';
+import { usePathname } from 'next/navigation';
 import { useFilterStore } from '@/store/filter-store';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Separator } from '@/components/ui/separator';
@@ -290,7 +291,7 @@ function FilterPopover() {
 export function Topbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const pathname = usePathname();
-  const router = useRouter();
+  const logout = useAuthStore(state => state.logout);
 
   // Pages where filter should NOT appear
   const noUtilPages = ['/dashboard/ai', '/dashboard/data'];
@@ -467,12 +468,7 @@ export function Topbar() {
             {/* Sign out button */}
             <div className="px-3 pb-3 mt-auto">
               <button
-                onClick={async () => {
-                  await fetch('/api/auth/logout', { method: 'POST' });
-                  setIsMobileMenuOpen(false);
-                  router.push('/login');
-                  router.refresh();
-                }}
+                onClick={logout}
                 className="flex items-center gap-3 w-full px-4 py-3 rounded-xl font-semibold text-sm transition-all duration-200 text-muted-foreground hover:bg-red-500/10 hover:text-red-400 border border-transparent hover:border-red-500/20"
               >
                 <div className="flex items-center gap-3.5">

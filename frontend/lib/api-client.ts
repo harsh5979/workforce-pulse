@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { API_BASE_URL } from './constants';
-import { useAuthStore } from '@/store/auth-store';
+import { expireSession } from './session';
+import type { Credentials, Session } from '@/types';
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -15,10 +16,7 @@ const apiClient = axios.create({
 apiClient.interceptors.response.use(
   (response) => response.data,
   (error) => {
-    // Optional: handle 401s by logging out if the backend returns it globally
-    // if (error.response?.status === 401) {
-    //   useAuthStore.getState().logout();
-    // }
+    if (error.response?.status === 401 && error.config?.url !== '/api/auth/login') expireSession();
     return Promise.reject(error.response?.data?.error || error.message);
   }
 );
@@ -31,13 +29,13 @@ export type FilterParams = {
 
 export const api = {
   // Auth
-  login: (credentials: any): Promise<any> =>
+  login: (credentials: Credentials): Promise<Omit<Session, 'serverTime'>> =>
     apiClient.post('/api/auth/login', credentials),
     
-  checkAuth: (): Promise<any> =>
+  checkAuth: (): Promise<Session> =>
     apiClient.get('/api/auth/me'),
 
-  logout: (): Promise<any> =>
+  logout: (): Promise<{ success: boolean }> =>
     apiClient.post('/api/auth/logout'),
 
   // Ingestion

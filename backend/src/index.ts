@@ -1,3 +1,5 @@
+import { allowedOrigins } from './config/origins';
+import { checkOrigin, requireSession } from './middleware/session';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -30,7 +32,7 @@ app.use(morgan('combined', { stream: { write: (msg) => logger.info(msg.trim()) }
 
 // ─── CORS ─────────────────────────────────────────────────────────
 app.use(cors({
-  origin: [env.SITE_URL, 'http://localhost:3000', 'http://localhost:3001'],
+  origin: allowedOrigins,
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
 }));
@@ -58,6 +60,10 @@ const aiLimiter = rateLimit({
 });
 
 // ─── Routes ───────────────────────────────────────────────────────
+app.use('/api', checkOrigin);
+app.use('/api/auth', authRoutes);
+app.use(['/api/ingest', '/api/dashboard', '/api/employees', '/api/categories',
+  '/api/trends', '/api/anomalies', '/api/ai'], requireSession);
 app.use('/api/ingest',     ingestRoutes);
 app.use('/api/dashboard',  dashboardRoutes);
 app.use('/api/employees',  employeeRoutes);
@@ -65,7 +71,6 @@ app.use('/api/categories', categoryRoutes);
 app.use('/api/trends',     trendsRoutes);
 app.use('/api/anomalies',  anomalyRoutes);
 app.use('/api/ai',         aiLimiter, aiRoutes);
-app.use('/api/auth',       authRoutes);
 
 // ─── Health Check ─────────────────────────────────────────────────
 app.get('/api/health', (req, res) => {

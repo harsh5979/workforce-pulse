@@ -1,13 +1,29 @@
 'use client';
 
-import { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { destination } from '@/lib/session';
 import { ArrowRight, Lock, Mail, AlertTriangle, Loader2, LifeBuoy, Eye, EyeOff } from 'lucide-react';
 import { useAuthStore } from '@/store/auth-store';
 
+function ExpiryNotice() {
+  const params = useSearchParams();
+  return params.has('expired') ? <p role="status">Your session expired. Sign in to continue.</p> : null;
+}
+
 export default function LoginPage() {
-  const router = useRouter();
+  useEffect(() => {
+    const key = 'workforce.ai-draft';
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(key) || 'null');
+      if (!saved) return;
+      const timer = window.setTimeout(() => {
+        try { sessionStorage.removeItem(key); } catch {}
+      }, Math.max(0, saved.until - Date.now()));
+      return () => window.clearTimeout(timer);
+    } catch { /* Storage is optional. */ }
+  }, []);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -23,8 +39,7 @@ export default function LoginPage() {
 
     try {
       await login({ email, password });
-      router.push('/dashboard');
-      router.refresh();
+      window.location.replace(destination());
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err) || 'Failed to sign in. Please try again.');
     } finally {
@@ -113,6 +128,7 @@ export default function LoginPage() {
               </div>
 
               {/* Error Message */}
+              <Suspense fallback={null}><ExpiryNotice /></Suspense>
               {error && (
                 <div className="p-3 bg-destructive/10 border border-destructive/20 flex items-start gap-2 rounded-none">
                   <AlertTriangle className="w-4 h-4 text-destructive shrink-0 mt-0.5" />

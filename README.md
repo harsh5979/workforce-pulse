@@ -126,6 +126,5 @@ Now, open **`http://localhost:3000`** in your browser to view the active local d
 | **Drizzle ORM** | Database Query Mapper | Maps PostgreSQL database schemas to TypeScript, making queries compile-safe. |
 | **PostgreSQL 16** | Relational Database | Stores and indexes raw activity logs, department mappings, and employee metadata. |
 | **Groq LPU** | Inference Engine | Resolves natural-language chat intents and streams tokens in 1-2 seconds. |
-| **Puppeteer** | Headless Browser | Runs on the backend to render dashboards and export clean PDF reports. |
 | **express-rate-limit**| API Guardian | Blocks abuse by rate-limiting chat requests to 20 per minute. |
 | **Helmet.js** | Security Middleware | Secures backend response headers by stripping framework details (like `X-Powered-By`). |

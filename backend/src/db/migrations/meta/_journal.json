@@ -8,6 +8,13 @@
       "when": 1786894335847,
       "tag": "0000_flat_husk",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797920015673,
+      "tag": "0001_browser_sessions",
+      "breakpoints": true
     }
   ]
 }

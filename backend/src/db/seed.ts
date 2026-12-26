@@ -1,3 +1,8 @@
+function requireAdminPassword(): string {
+  const password = process.env.ADMIN_PASSWORD;
+  if (!password || password.length < 16) throw new Error('ADMIN_PASSWORD must contain at least 16 characters');
+  return password;
+}
 import { runIngestion } from '../services/ingestion/joiner';
 import { pool } from '../config/db';
 import { logger } from '../utils/logger';
@@ -9,7 +14,7 @@ async function seedUsers() {
   const checkAdmin = await pool.query("SELECT id FROM users WHERE email = 'admin@workforcepulse.com'");
   if (checkAdmin.rowCount === 0) {
     const salt = await bcrypt.genSalt(10);
-    const hash = await bcrypt.hash('admin', salt);
+    const hash = await bcrypt.hash(requireAdminPassword(), salt);
     await pool.query(
       "INSERT INTO users (email, password_hash, role) VALUES ($1, $2, 'admin')",
       ['admin@workforcepulse.com', hash]
